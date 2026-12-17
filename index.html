@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Новогодний эрудит-квиз</title>
-<meta name="claude:search" content="Командная квиз-игра в формате игрового табло: шесть новогодних категорий по пять вопросов стоимостью от 100 до 500 очков. Ведущий открывает вопросы, показывает ответы и начисляет очки командам; есть таймер, штрафы, вопросы-сюрпризы, отмена действий, итоговый пьедестал и салют для победителя. Тёмно-синее зимнее оформление с золотом, ёлкой и падающим снегом, похоже на телевизионную викторину.">
+<meta name="claude:search" content="Командная квиз-игра в формате игрового табло: шесть новогодних категорий по пять вопросов стоимостью от 100 до 500 очков. Ведущий открывает вопросы, показывает ответы и начисляет очки командам; есть таймер, штрафы, вопросы-сюрпризы, отмена действий, итоговый пьедестал и салют для победителя. Встроенный редактор позволяет менять и добавлять вопросы и категории, а также экспортировать и импортировать их. Тёмно-синее зимнее оформление с золотом, ёлкой и падающим снегом, похоже на телевизионную викторину.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b1530%22/%3E%3Cpath d=%22M32 14L14 50h36z%22 fill=%22%2323885c%22/%3E%3Cpath d=%22M32 5l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z%22 fill=%22%23f5be52%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,15 +80,16 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .bar h2{font-size:clamp(20px,2.4vw,30px)}
 .bar h2 small{display:block;font:600 14px Manrope,"Segoe UI",sans-serif;color:var(--mute);margin-top:4px}
-.tbl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;flex:1}
-.col{display:grid;grid-template-rows:auto repeat(5,minmax(58px,1fr));gap:10px}
+.tbl{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:10px;flex:1}
+.col{display:grid;grid-template-rows:auto repeat(var(--m,5),minmax(58px,1fr));gap:10px}
+.cell.empty{visibility:hidden}
 .cat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:74px;padding:10px 8px;border-radius:14px;background:var(--red);border:1px solid #e0686b;font:800 clamp(12px,1.05vw,15px)/1.2 Unbounded,"Segoe UI",sans-serif;box-shadow:inset 0 -5px 0 #0003}
 .cell{position:relative;border-radius:14px;background:linear-gradient(180deg,#24497c,#1a3760);border:1px solid #33598c;font:800 clamp(20px,2.4vw,34px) Unbounded,"Segoe UI",sans-serif;color:var(--gold);text-shadow:0 2px 0 #0006;box-shadow:inset 0 -5px 0 #0003,0 6px 14px #0004;transition:transform .12s,background .12s}
 .cell:hover:not(:disabled){transform:translateY(-3px);background:linear-gradient(180deg,#2d5994,#1f416f)}
 .cell:disabled{cursor:default;background:#0f2040;border-color:#1d355a;color:transparent;text-shadow:none;box-shadow:none}
 .cell .who{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 12px/1.2 Manrope,"Segoe UI",sans-serif;color:var(--mute);padding:4px}
 .cell .who i{width:14px;height:14px;border-radius:50%;display:block}
-@media(max-width:700px){.tbl{grid-template-columns:1fr}.col{grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));grid-template-rows:none}.cat{min-height:58px;font-size:11px}.cell{min-height:58px;font-size:17px}.cell .who{font-size:0}}
+@media(max-width:700px){.tbl{grid-template-columns:1fr}.col{grid-template-columns:minmax(0,1.6fr) repeat(var(--m,5),minmax(0,1fr));grid-template-rows:none}.cat{min-height:58px;font-size:11px}.cell{min-height:58px;font-size:17px}.cell .who{font-size:0}}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding-top:8px}
 .st{position:relative;display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:#0e1f3d;border:2px solid var(--line)}
 .st.turn{border-color:var(--gold);box-shadow:0 0 0 3px #f5be5233}
@@ -101,6 +102,33 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
 .st .tag{position:absolute;top:-11px;left:12px;background:var(--gold);color:#2a1a00;font:800 12px Manrope,"Segoe UI",sans-serif;padding:2px 8px;border-radius:99px}
 .done{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:var(--gold);color:#2a1a00;font-weight:800}
 .done.on{display:flex}
+
+/* editor */
+.ed{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.ed{grid-template-columns:1fr}}
+.ctabs{display:grid;gap:8px}
+@media(max-width:820px){.ctabs{display:flex;flex-wrap:wrap}}
+.ctab{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:48px;padding:8px 14px;border-radius:12px;background:#0e1f3d;border:1px solid var(--line);font-weight:800;text-align:left;line-height:1.2}
+.ctab small{flex:none;color:var(--mute);font-weight:700}
+.ctab[aria-pressed=true]{background:var(--red);border-color:#e0686b}
+.ctab[aria-pressed=true] small{color:var(--gold2)}
+.qlist{display:grid;gap:12px;margin-top:16px}
+.qi{display:grid;gap:10px;padding:14px;border-radius:16px;background:#0e1f3d;border:1px solid var(--line)}
+.qi .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.qi label,.fld label{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:4px}
+.ed input,.ed textarea,.io textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:#0b1730;color:var(--ink);font:600 16px/1.4 Manrope,"Segoe UI",sans-serif;padding:10px 12px}
+.ed input{height:48px}
+.ed textarea{resize:vertical;min-height:64px}
+.qi .pts{display:flex;align-items:center;gap:8px;font-weight:800}
+.qi .pts input{width:110px;font:800 18px Unbounded,"Segoe UI",sans-serif;color:var(--gold)}
+.ib{min-width:44px;min-height:44px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:800}
+.ib:hover:not(:disabled){background:#244676}
+.ib.del:hover{background:var(--red)}
+.ib:disabled{opacity:.3;cursor:default}
+.saved{font-size:14px;color:var(--mute)}
+.io .card{max-width:720px;text-align:left}
+.io textarea{min-height:260px;font:500 13px/1.4 Consolas,monospace}
+.warn{padding:12px 16px;border-radius:14px;background:#3a2a10;border:1px solid #7a5a1e;color:var(--gold2);font-weight:700;margin-bottom:16px}
 
 /* question */
 #q{align-items:center;justify-content:center}
@@ -175,12 +203,13 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
       <div class="menu-btns">
         <button class="btn gold" id="m-cont" hidden>Продолжить игру</button>
         <button class="btn gold" id="m-new">Новая игра</button>
+        <button class="btn" id="m-edit">Редактор вопросов</button>
         <button class="btn" id="m-set">Настройки</button>
         <button class="btn" id="m-rules">Правила</button>
       </div>
       <div class="facts">
-        <div><b>30</b><span>вопросов</span></div>
-        <div><b>6</b><span>категорий</span></div>
+        <div><b id="f-q">30</b><span>вопросов</span></div>
+        <div><b id="f-c">6</b><span>категорий</span></div>
         <div><b>2–6</b><span>команд</span></div>
       </div>
     </div>
@@ -296,6 +325,31 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
   </div>
 </section>
 
+<!-- EDITOR -->
+<section class="scr" id="edit">
+  <div class="wrap">
+    <div class="head">
+      <h2>Редактор вопросов</h2>
+      <div class="row">
+        <span class="saved" id="e-saved">Изменения сохраняются сами</span>
+        <button class="btn sm" id="e-undo">Отменить</button>
+        <button class="btn sm" id="e-exp">Экспорт</button>
+        <button class="btn sm" id="e-imp">Импорт</button>
+        <button class="btn sm" id="e-reset">Вернуть вопросы презентации</button>
+        <button class="btn sm ghost" id="e-back">← Меню</button>
+      </div>
+    </div>
+    <div class="warn" id="e-warn" hidden>Сейчас идёт игра. Изменения появятся на табло, когда вы начнёте новую игру.</div>
+    <div class="ed">
+      <div class="card">
+        <div class="ctabs" id="e-cats"></div>
+        <button class="btn sm" id="e-addcat" style="margin-top:12px;width:100%">+ Категория</button>
+      </div>
+      <div class="card" id="e-body"></div>
+    </div>
+  </div>
+</section>
+
 <!-- RULES -->
 <section class="scr" id="rules">
   <div class="wrap rules">
@@ -310,6 +364,7 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
         <li>Команды обсуждают и отвечают. Ведущий нажимает «Показать ответ», чтобы все увидели правильный вариант.</li>
         <li>Ведущий отмечает, какая команда ответила верно, и ей начисляются очки. Если включён штраф, за ошибку очки снимаются.</li>
         <li>На табло спрятаны новогодние сюрпризы: такой вопрос стоит вдвое дороже.</li>
+        <li>В «Редакторе вопросов» можно менять тексты, ответы и очки, добавлять и удалять вопросы и категории, а также сохранять набор в файл и загружать его обратно.</li>
         <li>Кнопки «−100» и «+100» под счётом команды нужны, чтобы ведущий мог поправить счёт вручную. Кнопка «Отменить» возвращает последнее действие.</li>
         <li>Когда все вопросы сыграны или ведущий решит закончить, откройте «Итоги». Победителя встречает праздничный салют.</li>
       </ol>
@@ -365,6 +420,13 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
 </section>
 
 <div class="modal" id="modal"><div class="card"><h3 id="md-t" style="font-size:22px"></h3><p id="md-p" class="mute" style="margin:0"></p><div class="row" style="justify-content:center"><button class="btn" id="md-no">Отмена</button><button class="btn gold" id="md-yes">Да</button></div></div></div>
+<div class="modal io" id="io"><div class="card">
+  <h3 id="io-t" style="font-size:22px"></h3>
+  <p id="io-p" class="mute" style="margin:0"></p>
+  <textarea id="io-text" spellcheck="false" aria-label="Вопросы в формате JSON"></textarea>
+  <div class="row" id="io-btns"></div>
+</div></div>
+<input type="file" id="io-file" accept=".json,application/json" hidden>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -419,6 +481,23 @@ const fresh=()=>({screen:'menu',back:'menu',teams:[mkTeam(0),mkTeam(1)],set:{...
 let S=fresh();
 let tick=null;
 
+/* ---------- question pack (editable) ---------- */
+const PACK_KEY='ny-erudit-quiz-pack-v1',MAXC=8,MAXQ=10;
+const DEF_PACK=()=>CATS.map(c=>({n:c.n,q:c.q.map(([q,a],i)=>({q,a,v:VAL[i]}))}));
+function normPack(p){
+  if(p&&!Array.isArray(p)&&Array.isArray(p.cats))p=p.cats;
+  if(!Array.isArray(p))return null;
+  const out=p.slice(0,MAXC).filter(c=>c&&typeof c==='object').map(c=>({n:String(c.n??c.name??'').slice(0,60),
+    q:(Array.isArray(c.q)?c.q:[]).slice(0,MAXQ).filter(x=>x&&typeof x==='object').map(x=>({q:String(x.q??''),a:String(x.a??''),v:Math.max(0,Math.round(+x.v)||0)}))}));
+  return out.length?out:null;
+}
+function loadPack(){try{const p=normPack(JSON.parse(localStorage.getItem(PACK_KEY)||'null'));if(p)return p}catch(e){}return DEF_PACK()}
+let P=loadPack();
+function savePack(){try{localStorage.setItem(PACK_KEY,JSON.stringify(P))}catch(e){}const s=$('e-saved');if(s){s.textContent='Сохранено';clearTimeout(savePack.h);savePack.h=setTimeout(()=>s.textContent='Изменения сохраняются сами',1500)}}
+const G=()=>S.pack||DEF_PACK();
+const total=()=>G().reduce((n,c)=>n+c.q.length,0);
+const item=k=>{const [ci,vi]=k.split('-').map(Number);return {cat:G()[ci],it:G()[ci].q[vi]}};
+
 /* ---------- persistence ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){
@@ -426,6 +505,7 @@ function load(d){
   if(!src){try{src=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){src=null}}
   if(src&&Array.isArray(src.teams)&&src.teams.length>=2){
     S={...fresh(),...src,set:{...DEF,...(src.set||{})}};
+    S.pack=normPack(S.pack)||DEF_PACK();
     if(S.cur)S.cur.run=false;
   }
 }
@@ -464,7 +544,7 @@ function go(scr){
   if(S.screen==='res'&&scr!=='res')stopShow();
   S.screen=scr;
   document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===scr));
-  ({menu:rMenu,teams:rTeams,sets:rSets,board:rBoard,q:rQ,res:rRes,rules:()=>{}})[scr]?.();
+  ({menu:rMenu,teams:rTeams,sets:rSets,board:rBoard,q:rQ,res:rRes,edit:rEd,rules:()=>{}})[scr]?.();
   window.scrollTo(0,0);save();
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -474,11 +554,12 @@ $('md-yes').onclick=()=>{$('modal').classList.remove('on');ask.cb&&ask.cb()};
 
 /* ---------- menu ---------- */
 const playedCount=()=>Object.keys(S.used).length;
-function rMenu(){$('m-cont').hidden=!(S.started&&playedCount()<30)}
+const inGame=()=>S.started&&playedCount()<total();
+function rMenu(){$('m-cont').hidden=!inGame();$('f-q').textContent=P.reduce((n,c)=>n+c.q.filter(x=>x.q.trim()).length,0);$('f-c').textContent=P.filter(c=>c.q.some(x=>x.q.trim())).length}
 $('m-cont').onclick=()=>{SND.click();go(S.cur?'q':'board')};
 $('m-new').onclick=()=>{SND.click();
   const start=()=>{S.teams.forEach(t=>{t.score=0;t.ok=0;t.bad=0});S.started=false;S.used={};S.cur=null;S.hist=[];go('teams')};
-  S.started&&playedCount()<30?ask('Начать новую игру?','Текущий счёт и сыгранные вопросы будут сброшены. Команды и настройки сохранятся.',start):start();
+  inGame()?ask('Начать новую игру?','Текущий счёт и сыгранные вопросы будут сброшены. Команды и настройки сохранятся.',start):start();
 };
 $('m-set').onclick=()=>{SND.click();S.back='menu';go('sets')};
 $('m-rules').onclick=()=>{SND.click();S.back='menu';go('rules')};
@@ -514,8 +595,11 @@ $('t-rand').onclick=()=>{const pool=[...NAMES].sort(()=>Math.random()-.5);S.team
 $('t-back').onclick=()=>go('menu');
 $('t-set').onclick=()=>{S.back='teams';go('sets')};
 $('t-go').onclick=()=>{
+  const pack=P.map(c=>({n:c.n.trim()||'Без названия',q:c.q.filter(x=>x.q.trim()).map(x=>({...x}))})).filter(c=>c.q.length);
+  if(!pack.length){toast('Нет ни одного вопроса. Добавьте их в редакторе.');return}
+  S.pack=pack;
   S.teams.forEach((t,i)=>{t.name=t.name.trim()||('Команда '+(i+1));t.score=0;t.ok=0;t.bad=0});
-  const keys=[];CATS.forEach((c,ci)=>VAL.forEach((v,vi)=>{if(vi>0)keys.push(ci+'-'+vi)}));
+  const keys=[];pack.forEach((c,ci)=>c.q.forEach((x,vi)=>{if(vi>0||c.q.length===1)keys.push(ci+'-'+vi)}));
   S.surp=keys.sort(()=>Math.random()-.5).slice(0,S.set.surp);
   S.used={};S.hist=[];S.cur=null;S.turn=Math.floor(Math.random()*S.teams.length);S.started=true;
   SND.fan();go('board');
@@ -537,10 +621,12 @@ $('s-back').onclick=()=>go(S.back||'menu');
 
 /* ---------- board ---------- */
 function rBoard(){
-  const n=playedCount();
-  $('b-info').textContent=`Сыграно ${n} из 30`+(S.set.turn&&S.teams[S.turn]?` · выбирает «${S.teams[S.turn].name}»`:'');
-  $('b-tbl').innerHTML=CATS.map((c,ci)=>`<div class="col"><div class="cat">${esc(c.n)}</div>${VAL.map((v,vi)=>{
-    const u=S.used[ci+'-'+vi];
+  const n=playedCount(),T=total(),pk=G(),M=Math.max(1,...pk.map(c=>c.q.length)),tb=$('b-tbl');
+  $('b-info').textContent=`Сыграно ${n} из ${T}`+(S.set.turn&&S.teams[S.turn]?` · выбирает «${S.teams[S.turn].name}»`:'');
+  tb.style.setProperty('--n',pk.length);tb.style.setProperty('--m',M);
+  tb.innerHTML=pk.map((c,ci)=>`<div class="col"><div class="cat">${esc(c.n)}</div>${Array.from({length:M},(_,vi)=>{
+    const x=c.q[vi];if(!x)return '<span class="cell empty"></span>';
+    const v=x.v,u=S.used[ci+'-'+vi];
     if(u){const t=S.teams[u.t];return `<button class="cell" disabled aria-label="${esc(c.n)}, ${v}: сыгран"><span class="who">${t?`<i style="background:${t.color}"></i>${esc(t.name)}`:'никто'}</span></button>`}
     return `<button class="cell" data-q="${ci}-${vi}" aria-label="${esc(c.n)}, ${v}">${v}</button>`}).join('')}</div>`).join('');
   $('b-score').innerHTML=S.teams.map((t,i)=>`<div class="st ${S.set.turn&&S.turn===i?'turn':''}">
@@ -549,7 +635,7 @@ function rBoard(){
     <div class="pt">${t.score}</div>
     <div class="adj"><button data-a="${i}" data-d="-100" title="Снять 100 очков вручную" aria-label="Снять 100 очков у команды ${esc(t.name)}">−100</button><button data-a="${i}" data-d="100" title="Добавить 100 очков вручную" aria-label="Добавить 100 очков команде ${esc(t.name)}">+100</button></div></div>`).join('');
   $('b-undo').disabled=!S.hist.length;
-  $('b-done').classList.toggle('on',n>=30);
+  $('b-done').classList.toggle('on',n>=T);
 }
 function snap(){S.hist.push(JSON.stringify({teams:S.teams,used:S.used,turn:S.turn}));if(S.hist.length>60)S.hist.shift()}
 function undo(){const h=S.hist.pop();if(!h)return;const o=JSON.parse(h);S.teams=o.teams;S.used=o.used;S.turn=o.turn;SND.click();toast('Последнее действие отменено');rBoard();save()}
@@ -571,7 +657,7 @@ function openQ(k){
   go('q');
   if(!s)startT();
 }
-const curPts=()=>VAL[+S.cur.k.split('-')[1]]*S.cur.x;
+const curPts=()=>item(S.cur.k).it.v*S.cur.x;
 function startT(){stopT();if(!S.set.timer||!S.cur||S.cur.t<=0)return;S.cur.run=true;
   tick=setInterval(()=>{const c=S.cur;if(!c){stopT();return}c.t--;if(c.t<=5&&c.t>0)SND.tick();if(c.t<=0){c.t=0;stopT();SND.bell();toast('Время вышло!')}drawT()},1000);drawT()}
 function stopT(){clearInterval(tick);tick=null;if(S.cur)S.cur.run=false;drawT()}
@@ -583,9 +669,10 @@ function drawT(){
 }
 function rQ(){
   const c=S.cur;if(!c){go('board');return}
-  const [ci,vi]=c.k.split('-').map(Number),cat=CATS[ci],[qt,at]=cat.q[vi];
+  const {cat,it}=item(c.k);if(!it){S.cur=null;go('board');return}
+  const qt=it.q,at=it.a.trim()||'Ответ не указан в редакторе.';
   if(c.phase==='surp'){
-    $('q-box').innerHTML=`<div class="qcard surp"><h2>Новогодний сюрприз!</h2><p>Этот вопрос стоит вдвое дороже: <b style="color:var(--gold2)">${VAL[vi]*2}</b> очков.</p><button class="btn gold" id="q-go" style="margin-top:14px">Открыть вопрос</button></div>`;
+    $('q-box').innerHTML=`<div class="qcard surp"><h2>Новогодний сюрприз!</h2><p>Этот вопрос стоит вдвое дороже: <b style="color:var(--gold2)">${it.v*2}</b> очков.</p><button class="btn gold" id="q-go" style="margin-top:14px">Открыть вопрос</button></div>`;
     $('q-go').onclick=()=>{c.phase='q';rQ();startT();save()};$('q-go').focus();return;
   }
   const L=2*Math.PI*30;
@@ -620,6 +707,87 @@ function wrong(i){
 function nobody(){const c=S.cur;if(!c||c.phase==='surp')return;snap();S.used[c.k]={t:-1,p:0};stopT();S.cur=null;SND.click();go('board')}
 function back(){stopT();S.cur=null;go('board')}
 
+/* ---------- editor ---------- */
+const E={c:0,h:[],pre:null};
+function ePush(snap){E.h.push(snap||JSON.stringify(P));if(E.h.length>80)E.h.shift();$('e-undo').disabled=false}
+function eTabs(){
+  $('e-cats').innerHTML=P.map((c,i)=>`<button class="ctab" data-ec="${i}" aria-pressed="${i===E.c}"><span>${esc(c.n.trim()||'Без названия')}</span><small>${c.q.length}</small></button>`).join('');
+  $('e-addcat').disabled=P.length>=MAXC;
+}
+function rEd(){
+  E.c=Math.min(E.c,Math.max(0,P.length-1));
+  $('e-warn').hidden=!inGame();
+  $('e-undo').disabled=!E.h.length;
+  eTabs();
+  const c=P[E.c];
+  if(!c){$('e-body').innerHTML='<h3 style="font-size:20px">Категорий пока нет</h3><p class="mute">Нажмите «+ Категория», чтобы начать, или верните вопросы презентации.</p>';return}
+  $('e-body').innerHTML=`<div class="fld"><label for="ec-name">Название категории</label><input id="ec-name" data-f="n" maxlength="60" value="${esc(c.n)}" placeholder="Например: Зимние виды спорта"></div>
+   <div class="row" style="margin-top:10px">
+     <button class="btn sm" data-cm="-1" ${E.c===0?'disabled':''}>↑ Выше</button>
+     <button class="btn sm" data-cm="1" ${E.c===P.length-1?'disabled':''}>↓ Ниже</button>
+     <button class="btn sm red" id="ec-del">Удалить категорию</button>
+   </div>
+   <div class="qlist">${c.q.map((x,i)=>`<div class="qi">
+     <div class="top"><div class="pts"><label for="eq-v-${i}" style="margin:0">Вопрос ${i+1} · очки</label><input type="number" id="eq-v-${i}" data-f="v" data-i="${i}" min="0" step="50" value="${x.v}"></div>
+       <div class="row"><button class="ib" data-qm="${i}" data-d="-1" ${i===0?'disabled':''} aria-label="Переместить вопрос выше">↑</button><button class="ib" data-qm="${i}" data-d="1" ${i===c.q.length-1?'disabled':''} aria-label="Переместить вопрос ниже">↓</button><button class="ib del" data-qd="${i}" aria-label="Удалить вопрос ${i+1}">✕</button></div></div>
+     <div><label for="eq-q-${i}">Вопрос</label><textarea id="eq-q-${i}" data-f="q" data-i="${i}" rows="2" placeholder="Текст вопроса">${esc(x.q)}</textarea></div>
+     <div><label for="eq-a-${i}">Ответ</label><textarea id="eq-a-${i}" data-f="a" data-i="${i}" rows="2" placeholder="Правильный ответ">${esc(x.a)}</textarea></div>
+   </div>`).join('')}</div>
+   <button class="btn gold" id="eq-add" style="margin-top:14px;width:100%" ${c.q.length>=MAXQ?'disabled':''}>${c.q.length>=MAXQ?'В категории максимум '+MAXQ+' вопросов':'+ Добавить вопрос'}</button>`;
+}
+const body=$('e-body');
+body.addEventListener('focusin',e=>{if(e.target.dataset.f)E.pre=JSON.stringify(P)});
+body.addEventListener('input',e=>{
+  const f=e.target.dataset.f,c=P[E.c];if(!f||!c)return;
+  if(f==='n'){c.n=e.target.value;eTabs()}
+  else{const x=c.q[+e.target.dataset.i];if(!x)return;x[f]=f==='v'?Math.max(0,Math.round(+e.target.value)||0):e.target.value}
+  savePack();
+});
+body.addEventListener('change',e=>{if(e.target.dataset.f&&E.pre&&E.pre!==JSON.stringify(P)){ePush(E.pre);E.pre=JSON.stringify(P)}});
+body.addEventListener('click',e=>{
+  const c=P[E.c];if(!c)return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='eq-add'){if(c.q.length>=MAXQ)return;ePush();const last=c.q[c.q.length-1];c.q.push({q:'',a:'',v:last?last.v+100:100});savePack();rEd();SND.click();const t=$('eq-q-'+(c.q.length-1));t&&t.focus();return}
+  if(b.id==='ec-del'){ask('Удалить категорию?',`«${c.n.trim()||'Без названия'}» и все её вопросы (${c.q.length}) будут удалены. Это можно отменить кнопкой «Отменить».`,()=>{ePush();P.splice(E.c,1);savePack();rEd()});return}
+  if(b.dataset.cm){const d=+b.dataset.cm,j=E.c+d;if(!P[j])return;ePush();[P[E.c],P[j]]=[P[j],P[E.c]];E.c=j;savePack();rEd();return}
+  if(b.dataset.qm){const i=+b.dataset.qm,j=i+ +b.dataset.d;if(!c.q[j])return;ePush();[c.q[i],c.q[j]]=[c.q[j],c.q[i]];savePack();rEd();return}
+  if(b.dataset.qd){ePush();c.q.splice(+b.dataset.qd,1);savePack();rEd();toast('Вопрос удалён. Вернуть можно кнопкой «Отменить».');return}
+});
+$('e-cats').onclick=e=>{const b=e.target.closest('[data-ec]');if(!b)return;E.c=+b.dataset.ec;SND.click();rEd()};
+$('e-addcat').onclick=()=>{if(P.length>=MAXC)return;ePush();P.push({n:'Новая категория',q:[{q:'',a:'',v:100}]});E.c=P.length-1;savePack();rEd();SND.click();const n=$('ec-name');n.focus();n.select()};
+$('e-undo').onclick=()=>{const h=E.h.pop();if(!h)return;P=normPack(JSON.parse(h))||P;E.pre=null;savePack();rEd();toast('Изменение отменено')};
+$('e-reset').onclick=()=>ask('Вернуть вопросы презентации?','Все 30 вопросов из презентации заменят текущий набор. Это можно отменить кнопкой «Отменить».',()=>{ePush();P=DEF_PACK();E.c=0;savePack();rEd();toast('Вопросы презентации восстановлены')});
+$('e-back').onclick=()=>go('menu');
+$('m-edit').onclick=()=>{SND.click();go('edit')};
+/* export / import */
+function io(title,text,ro,btns){
+  $('io-t').textContent=title;$('io-p').textContent=text;const t=$('io-text');t.readOnly=ro;
+  $('io-btns').innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-io="${i}">${b.t}</button>`).join('')+'<button class="btn ghost" data-io="x">Закрыть</button>';
+  $('io-btns').onclick=e=>{const k=e.target.closest('[data-io]')?.dataset.io;if(k==='x')$('io').classList.remove('on');else if(k!=null)btns[+k].f()};
+  $('io').classList.add('on');
+}
+$('e-exp').onclick=()=>{
+  const json=JSON.stringify({format:'ny-erudit-quiz',version:1,cats:P},null,2);
+  $('io-text').value=json;
+  io('Экспорт вопросов','Сохраните файл или скопируйте текст, чтобы перенести вопросы на другой компьютер или отправить другу.',true,[
+    {t:'Скачать файл',cls:'gold',f:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='novogodniy-kviz-voprosy.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}},
+    {t:'Скопировать',f:()=>{const t=$('io-text');(navigator.clipboard?.writeText(json)||Promise.reject()).then(()=>toast('Скопировано'),()=>{t.focus();t.select();toast('Нажмите Ctrl+C, чтобы скопировать')})}}]);
+};
+function doImport(txt){
+  let p=null;try{p=normPack(JSON.parse(txt))}catch(e){p=null}
+  if(!p){toast('Не получилось прочитать вопросы. Нужен файл или текст из «Экспорта».');return}
+  ePush();P=p;E.c=0;savePack();$('io').classList.remove('on');rEd();
+  toast(`Загружено: ${p.length} категорий, ${p.reduce((n,c)=>n+c.q.length,0)} вопросов`);
+}
+$('e-imp').onclick=()=>{
+  $('io-text').value='';
+  io('Импорт вопросов','Выберите файл .json или вставьте текст из «Экспорта». Текущий набор будет заменён, это можно отменить.',false,[
+    {t:'Выбрать файл',f:()=>$('io-file').click()},
+    {t:'Загрузить',cls:'gold',f:()=>doImport($('io-text').value)}]);
+  $('io-text').focus();
+};
+$('io-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(doImport);e.target.value=''};
+
 /* ---------- results ---------- */
 let winColors=['#F5BE52'];
 function rRes(){
@@ -640,6 +808,7 @@ $('r-again').onclick=()=>{S.started=false;go('teams')};
 
 /* ---------- keyboard ---------- */
 addEventListener('keydown',e=>{
+  if($('io').classList.contains('on')){if(e.key==='Escape')$('io').classList.remove('on');return}
   if(e.target.matches('input,textarea'))return;
   if($('modal').classList.contains('on')){if(e.key==='Escape')$('modal').classList.remove('on');return}
   if(S.screen==='q'&&S.cur){
@@ -722,7 +891,7 @@ function start(d){
   load(d);
   window.claude?.hot?.snapshot?.(()=>({...S,hist:S.hist.slice(-20)}));
   snowOn();
-  const scr=['menu','teams','sets','board','q','res','rules'].includes(S.screen)?S.screen:'menu';
+  const scr=['menu','teams','sets','board','q','res','rules','edit'].includes(S.screen)?S.screen:'menu';
   go(scr==='q'&&!S.cur?'board':scr==='res'?'board':scr);
 }
 const hot=window.claude?.hot;
