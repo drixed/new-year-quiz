@@ -90,13 +90,14 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
 .cell .who i{width:14px;height:14px;border-radius:50%;display:block}
 @media(max-width:700px){.tbl{grid-template-columns:1fr}.col{grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));grid-template-rows:none}.cat{min-height:58px;font-size:11px}.cell{min-height:58px;font-size:17px}.cell .who{font-size:0}}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding-top:8px}
-.st{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:12px 14px;border-radius:16px;background:#0e1f3d;border:2px solid var(--line)}
+.st{position:relative;display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:#0e1f3d;border:2px solid var(--line)}
 .st.turn{border-color:var(--gold);box-shadow:0 0 0 3px #f5be5233}
 .st .nm{display:flex;align-items:center;gap:8px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .st .nm i{flex:none;width:14px;height:14px;border-radius:50%}
-.st .pt{font:800 28px Unbounded,"Segoe UI",sans-serif;grid-column:1}
-.st .adj{grid-row:1/3;grid-column:2;display:grid;gap:4px}
-.st .adj button{width:44px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:800}
+.st .pt{font:800 30px Unbounded,"Segoe UI",sans-serif}
+.st .adj{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st .adj button{min-height:40px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--ice)}
+.st .adj button:hover{background:#244676;color:var(--snow)}
 .st .tag{position:absolute;top:-11px;left:12px;background:var(--gold);color:#2a1a00;font:800 12px Manrope,"Segoe UI",sans-serif;padding:2px 8px;border-radius:99px}
 .done{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:var(--gold);color:#2a1a00;font-weight:800}
 .done.on{display:flex}
@@ -309,6 +310,7 @@ kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border
         <li>Команды обсуждают и отвечают. Ведущий нажимает «Показать ответ», чтобы все увидели правильный вариант.</li>
         <li>Ведущий отмечает, какая команда ответила верно, и ей начисляются очки. Если включён штраф, за ошибку очки снимаются.</li>
         <li>На табло спрятаны новогодние сюрпризы: такой вопрос стоит вдвое дороже.</li>
+        <li>Кнопки «−100» и «+100» под счётом команды нужны, чтобы ведущий мог поправить счёт вручную. Кнопка «Отменить» возвращает последнее действие.</li>
         <li>Когда все вопросы сыграны или ведущий решит закончить, откройте «Итоги». Победителя встречает праздничный салют.</li>
       </ol>
       <h3 style="font-size:18px;margin-top:24px">Клавиши для ведущего</h3>
@@ -545,7 +547,7 @@ function rBoard(){
     ${S.set.turn&&S.turn===i?'<span class="tag">выбирает</span>':''}
     <div class="nm"><i style="background:${t.color}"></i><span>${esc(t.name)}</span></div>
     <div class="pt">${t.score}</div>
-    <div class="adj"><button data-a="${i}" data-d="100" aria-label="Добавить 100 очков команде ${esc(t.name)}">+</button><button data-a="${i}" data-d="-100" aria-label="Снять 100 очков у команды ${esc(t.name)}">−</button></div></div>`).join('');
+    <div class="adj"><button data-a="${i}" data-d="-100" title="Снять 100 очков вручную" aria-label="Снять 100 очков у команды ${esc(t.name)}">−100</button><button data-a="${i}" data-d="100" title="Добавить 100 очков вручную" aria-label="Добавить 100 очков команде ${esc(t.name)}">+100</button></div></div>`).join('');
   $('b-undo').disabled=!S.hist.length;
   $('b-done').classList.toggle('on',n>=30);
 }
