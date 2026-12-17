@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодний эрудит-квиз</title>
+<meta name="claude:search" content="Командная квиз-игра в формате игрового табло: шесть новогодних категорий по пять вопросов стоимостью от 100 до 500 очков. Ведущий открывает вопросы, показывает ответы и начисляет очки командам; есть таймер, штрафы, вопросы-сюрпризы, отмена действий, итоговый пьедестал и салют для победителя. Тёмно-синее зимнее оформление с золотом, ёлкой и падающим снегом, похоже на телевизионную викторину.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b1530%22/%3E%3Cpath d=%22M32 14L14 50h36z%22 fill=%22%2323885c%22/%3E%3Cpath d=%22M32 5l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z%22 fill=%22%23f5be52%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0b1530;--deep:#122648;--panel:#1b365c;--line:#2c4c78;--gold:#f5be52;--gold2:#ffd98a;--red:#c2393d;--ice:#b9cade;--snow:#f8f9fc;--ink:#f8f9fc;--mute:#a9bbd3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 70% 0%,#1d3d6b 0%,var(--night) 60%) fixed,var(--night);color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Unbounded,"Segoe UI Black","Segoe UI",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+#snow,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#fx{z-index:50}
+.scr{display:none;position:relative;z-index:1;min-height:100%;padding:clamp(16px,3vw,36px) max(16px,4vw)}
+.scr.on{display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:800;transition:transform .12s,background .12s}
+.btn:hover{background:#244676}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a00;border-color:#ffe3a6;box-shadow:0 6px 0 #b98422,0 10px 24px #0007}
+.btn.gold:hover{background:linear-gradient(180deg,#ffe7ad,var(--gold2))}
+.btn.red{background:var(--red);border-color:#e0686b}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:44px;padding:6px 14px;border-radius:12px;font-size:15px}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute)}
+
+/* menu */
+#menu .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;flex:1}
+#menu h1{font-size:clamp(38px,6vw,76px);color:var(--snow)}
+#menu h1 span{display:block;color:var(--gold)}
+#menu .sub{font-size:clamp(17px,1.6vw,20px);color:var(--ice);margin:18px 0 28px;max-width:34em}
+.menu-btns{display:grid;gap:12px;max-width:380px}
+.menu-btns .btn{font-size:18px;min-height:58px}
+#scene{width:100%;max-height:78vh;filter:drop-shadow(0 30px 40px #0009)}
+.facts{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap}
+.facts b{display:block;font:800 30px Unbounded,"Segoe UI",sans-serif;color:var(--gold)}
+.facts span{color:var(--mute);font-size:14px}
+@media(max-width:760px){#menu .wrap{grid-template-columns:1fr}#scene{max-height:300px;order:-1}.menu-btns{max-width:none}}
+
+/* panels */
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.head h2{font-size:clamp(26px,3.4vw,42px)}
+.card{background:linear-gradient(180deg,#1b365cee,#14294bee);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,28px);box-shadow:0 20px 50px #0006}
+.teams{display:grid;gap:12px}
+.trow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:#0e1f3d;border:1px solid var(--line);border-radius:16px;padding:10px}
+.sw{width:52px;height:52px;border-radius:14px;border:3px solid #fff3;box-shadow:inset 0 -6px 0 #0003}
+.trow input{width:100%;height:52px;border-radius:12px;border:1px solid var(--line);background:#0b1730;color:var(--ink);font:700 18px Manrope,"Segoe UI",sans-serif;padding:0 14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.opt{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid #ffffff14}
+.opt:last-child{border:0}
+.opt h3{font:800 17px Manrope,"Segoe UI",sans-serif}
+.opt p{margin:0;color:var(--mute);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:56px;padding:6px 14px;border-radius:12px;background:#0e1f3d;border:1px solid var(--line);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold2)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sw2{flex:none;width:64px;height:36px;border-radius:99px;background:#0e1f3d;border:1px solid var(--line);position:relative;transition:background .15s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--ice);transition:transform .15s}
+.sw2[aria-checked=true]{background:var(--gold)}
+.sw2[aria-checked=true]::after{transform:translateX(28px);background:#fff}
+.rules{max-width:760px}
+.rules ol{padding-left:22px;margin:0;display:grid;gap:12px;font-size:17px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:14px;font-size:15px}
+kbd{display:inline-block;min-width:34px;text-align:center;padding:3px 8px;border-radius:8px;background:#0b1730;border:1px solid var(--line);border-bottom-width:3px;font:700 14px Manrope,"Segoe UI",sans-serif}
+
+/* board */
+#board{gap:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar h2{font-size:clamp(20px,2.4vw,30px)}
+.bar h2 small{display:block;font:600 14px Manrope,"Segoe UI",sans-serif;color:var(--mute);margin-top:4px}
+.tbl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;flex:1}
+.col{display:grid;grid-template-rows:auto repeat(5,minmax(58px,1fr));gap:10px}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:74px;padding:10px 8px;border-radius:14px;background:var(--red);border:1px solid #e0686b;font:800 clamp(12px,1.05vw,15px)/1.2 Unbounded,"Segoe UI",sans-serif;box-shadow:inset 0 -5px 0 #0003}
+.cell{position:relative;border-radius:14px;background:linear-gradient(180deg,#24497c,#1a3760);border:1px solid #33598c;font:800 clamp(20px,2.4vw,34px) Unbounded,"Segoe UI",sans-serif;color:var(--gold);text-shadow:0 2px 0 #0006;box-shadow:inset 0 -5px 0 #0003,0 6px 14px #0004;transition:transform .12s,background .12s}
+.cell:hover:not(:disabled){transform:translateY(-3px);background:linear-gradient(180deg,#2d5994,#1f416f)}
+.cell:disabled{cursor:default;background:#0f2040;border-color:#1d355a;color:transparent;text-shadow:none;box-shadow:none}
+.cell .who{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 12px/1.2 Manrope,"Segoe UI",sans-serif;color:var(--mute);padding:4px}
+.cell .who i{width:14px;height:14px;border-radius:50%;display:block}
+@media(max-width:700px){.tbl{grid-template-columns:1fr}.col{grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));grid-template-rows:none}.cat{min-height:58px;font-size:11px}.cell{min-height:58px;font-size:17px}.cell .who{font-size:0}}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding-top:8px}
+.st{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:12px 14px;border-radius:16px;background:#0e1f3d;border:2px solid var(--line)}
+.st.turn{border-color:var(--gold);box-shadow:0 0 0 3px #f5be5233}
+.st .nm{display:flex;align-items:center;gap:8px;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.st .nm i{flex:none;width:14px;height:14px;border-radius:50%}
+.st .pt{font:800 28px Unbounded,"Segoe UI",sans-serif;grid-column:1}
+.st .adj{grid-row:1/3;grid-column:2;display:grid;gap:4px}
+.st .adj button{width:44px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:800}
+.st .tag{position:absolute;top:-11px;left:12px;background:var(--gold);color:#2a1a00;font:800 12px Manrope,"Segoe UI",sans-serif;padding:2px 8px;border-radius:99px}
+.done{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:var(--gold);color:#2a1a00;font-weight:800}
+.done.on{display:flex}
+
+/* question */
+#q{align-items:center;justify-content:center}
+.qbox{width:100%;max-width:1100px;display:grid;gap:18px}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:99px;background:var(--red);font:800 14px Unbounded,"Segoe UI",sans-serif}
+.badge b{color:var(--gold2)}
+.qcard{position:relative;padding:clamp(24px,5vw,64px);border-radius:28px;background:linear-gradient(180deg,#1f3f6b,#142a4c);border:1px solid #3a6297;box-shadow:0 30px 60px #0008;text-align:center}
+.qtext{font:700 clamp(24px,3.6vw,48px)/1.2 Manrope,"Segoe UI",sans-serif;text-wrap:balance}
+.ans{margin-top:28px;padding:22px;border-radius:20px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a00;font:800 clamp(20px,2.8vw,36px)/1.25 Manrope,"Segoe UI",sans-serif;text-wrap:balance;animation:pop .35s ease-out}
+.ans small{display:block;font:800 13px Unbounded,"Segoe UI",sans-serif;opacity:.7;margin-bottom:8px}
+.timer{display:flex;align-items:center;gap:10px}
+.ring{width:72px;height:72px}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:#ffffff1c}
+.ring .fg{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .9s linear,stroke .3s}
+.ring text{font:800 22px Unbounded,"Segoe UI",sans-serif;fill:var(--snow);text-anchor:middle;dominant-baseline:central}
+.ring.low .fg{stroke:#ff6b6b}
+.judge{display:grid;gap:12px}
+.judge h3{font:800 15px Manrope,"Segoe UI",sans-serif;color:var(--mute)}
+.jt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.jb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;border-radius:16px;background:#0e1f3d;border:1px solid var(--line)}
+.jb.bad{opacity:.45}
+.jb .ok{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:12px;font-weight:800;text-align:left;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.jb .ok i{flex:none;width:14px;height:14px;border-radius:50%}
+.jb .ok span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb .ok:hover:not(:disabled){background:#2a6b4a;border-color:#4cc38a}
+.jb .no{width:52px;border-radius:12px;background:#3a1a22;border:1px solid #7a3240;font-weight:800;font-size:20px}
+.jb .no:hover:not(:disabled){background:var(--red)}
+.surp{text-align:center;padding:clamp(28px,6vw,80px) 20px}
+.surp h2{font-size:clamp(34px,6vw,72px);color:var(--gold);animation:pop .5s ease-out}
+.surp p{font-size:20px;color:var(--ice)}
+
+/* results */
+#res{background:radial-gradient(90% 70% at 50% 10%,#16305a 0%,#050b1a 70%)}
+#res .wrap{display:grid;gap:26px}
+#res h2{font-size:clamp(30px,5vw,60px);text-align:center;text-shadow:0 4px 30px #000}
+#res h2 span{display:block;color:var(--gold);margin-top:8px;animation:glow 1.6s ease-in-out infinite alternate}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,22px);min-height:320px}
+.pc{flex:1;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.pc .nm{font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.pc .pt{font:800 26px Unbounded,"Segoe UI",sans-serif;color:var(--gold)}
+.pc .blk{width:100%;border-radius:16px 16px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;font:800 42px Unbounded,"Segoe UI",sans-serif;color:#0b1530;box-shadow:inset 0 -10px 0 #0002;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.rank{display:grid;gap:8px;max-width:760px;margin:0 auto;width:100%}
+.rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:#0e1f3dee;border:1px solid var(--line)}
+.rk b{font:800 20px Unbounded,"Segoe UI",sans-serif;color:var(--gold)}
+.rk .bar2{height:8px;border-radius:99px;margin-top:6px}
+.rk small{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:60;padding:14px 22px;border-radius:14px;background:var(--snow);color:#0b1530;font-weight:800;box-shadow:0 14px 40px #0008;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:#050b1acc;padding:16px}
+.modal.on{display:flex}
+.modal .card{max-width:440px;width:100%;text-align:center;display:grid;gap:18px}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+@keyframes glow{from{text-shadow:0 0 10px #f5be5266}to{text-shadow:0 0 40px #f5be52cc}}
+@keyframes tw{50%{opacity:.25}}
+.twk{animation:tw 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+
+<!-- MENU -->
+<section class="scr on" id="menu">
+  <div class="wrap">
+    <div>
+      <h1>Новогодний <span>эрудит-квиз</span></h1>
+      <p class="sub">Командная игра для праздничного вечера. Ведущий открывает вопросы на табло, команды отвечают и зарабатывают очки.</p>
+      <div class="menu-btns">
+        <button class="btn gold" id="m-cont" hidden>Продолжить игру</button>
+        <button class="btn gold" id="m-new">Новая игра</button>
+        <button class="btn" id="m-set">Настройки</button>
+        <button class="btn" id="m-rules">Правила</button>
+      </div>
+      <div class="facts">
+        <div><b>30</b><span>вопросов</span></div>
+        <div><b>6</b><span>категорий</span></div>
+        <div><b>2–6</b><span>команд</span></div>
+      </div>
+    </div>
+    <svg id="scene" viewBox="0 0 420 495" role="img" aria-label="Наряженная ёлка, подарки и часы, показывающие без минуты полночь">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f5be52" stop-opacity=".35"/><stop offset="1" stop-color="#f5be52" stop-opacity="0"/></radialGradient>
+        <linearGradient id="clk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf6e3"/><stop offset="1" stop-color="#d9cfb8"/></linearGradient>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f0fa"/><stop offset="1" stop-color="#b9cade"/></linearGradient>
+      </defs>
+      <circle cx="210" cy="230" r="220" fill="url(#glow)"/>
+      <g fill="#fff"><circle class="twk" cx="40" cy="60" r="2"/><circle class="twk" cx="380" cy="40" r="2.5" style="animation-delay:.8s"/><circle class="twk" cx="350" cy="150" r="1.8" style="animation-delay:1.4s"/><circle class="twk" cx="70" cy="190" r="1.6" style="animation-delay:.4s"/><circle class="twk" cx="300" cy="90" r="1.5" style="animation-delay:2s"/></g>
+      <g transform="translate(350 230)">
+        <circle r="48" fill="#7a5a1e"/><circle r="42" fill="url(#clk)"/>
+        <g stroke="#3a2a10" stroke-width="3" stroke-linecap="round">
+          <path d="M0-36v8M0 36v-8M-36 0h8M36 0h-8"/>
+          <path d="M18-31l-3 5M31-18l-5 3M31 18l-5-3M18 31l-3-5M-18 31l3-5M-31 18l5-3M-31-18l5 3M-18-31l3 5" stroke-width="2"/>
+        </g>
+        <path d="M0 0L-3-24" stroke="#1b1206" stroke-width="5" stroke-linecap="round"/>
+        <path d="M0 0L-4-33" stroke="#b0373a" stroke-width="3" stroke-linecap="round"/>
+        <circle r="4" fill="#1b1206"/>
+        <text y="70" text-anchor="middle" fill="#f5be52" font-family="Unbounded,Segoe UI,sans-serif" font-weight="800" font-size="15">23:59</text>
+      </g>
+      <ellipse cx="200" cy="452" rx="230" ry="40" fill="url(#hill)"/>
+      <ellipse cx="200" cy="430" rx="120" ry="12" fill="#0b1530" opacity=".25"/>
+      <rect x="186" y="380" width="30" height="46" rx="4" fill="#6b3f1f"/><rect x="201" y="380" width="15" height="46" fill="#4e2c14"/>
+      <path d="M200 175L60 380Q130 405 200 384Q270 405 340 380Z" fill="#1f7a52"/>
+      <path d="M200 175L340 380Q270 405 200 384Z" fill="#165c3e"/>
+      <path d="M200 175L60 380" stroke="#4cc38a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M200 110L90 285Q145 305 200 288Q255 305 310 285Z" fill="#23885c"/>
+      <path d="M200 110L310 285Q255 305 200 288Z" fill="#196545"/>
+      <path d="M200 110L90 285" stroke="#5fd39a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M200 52L118 190Q160 206 200 193Q240 206 282 190Z" fill="#279565"/>
+      <path d="M200 52L282 190Q240 206 200 193Z" fill="#1c6e4b"/>
+      <path d="M200 52L118 190" stroke="#6fe0a8" stroke-width="3" stroke-linecap="round"/>
+      <g fill="none" stroke="#f5be52" stroke-width="3" stroke-linecap="round" opacity=".9">
+        <path d="M135 168Q200 196 268 160"/><path d="M110 258Q205 296 298 248"/><path d="M84 350Q205 392 326 338"/>
+      </g>
+      <g>
+        <circle class="twk" cx="160" cy="180" r="4" fill="#ffd98a"/><circle cx="200" cy="186" r="4" fill="#ff8a8a"/><circle class="twk" cx="240" cy="176" r="4" fill="#9fd4ff" style="animation-delay:.6s"/>
+        <circle cx="140" cy="272" r="4.5" fill="#9fd4ff"/><circle class="twk" cx="185" cy="283" r="4.5" fill="#ffd98a" style="animation-delay:1.1s"/><circle cx="232" cy="280" r="4.5" fill="#ff8a8a"/><circle class="twk" cx="275" cy="262" r="4.5" fill="#ffd98a" style="animation-delay:.3s"/>
+        <circle class="twk" cx="115" cy="362" r="5" fill="#ff8a8a" style="animation-delay:1.7s"/><circle cx="165" cy="376" r="5" fill="#ffd98a"/><circle class="twk" cx="220" cy="377" r="5" fill="#9fd4ff" style="animation-delay:.9s"/><circle cx="275" cy="366" r="5" fill="#ffd98a"/>
+      </g>
+      <g>
+        <circle cx="172" cy="140" r="11" fill="#c2393d"/><circle cx="168" cy="136" r="3.5" fill="#fff" opacity=".7"/>
+        <circle cx="236" cy="226" r="13" fill="#f5be52"/><circle cx="231" cy="221" r="4" fill="#fff" opacity=".7"/>
+        <circle cx="150" cy="230" r="12" fill="#7fc4ff"/><circle cx="146" cy="226" r="4" fill="#fff" opacity=".7"/>
+        <circle cx="128" cy="320" r="14" fill="#f5be52"/><circle cx="123" cy="315" r="4.5" fill="#fff" opacity=".7"/>
+        <circle cx="205" cy="330" r="15" fill="#c2393d"/><circle cx="199" cy="324" r="5" fill="#fff" opacity=".7"/>
+        <circle cx="282" cy="318" r="13" fill="#7fc4ff"/><circle cx="277" cy="313" r="4" fill="#fff" opacity=".7"/>
+      </g>
+      <path d="M200 18l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3z" fill="#f5be52" stroke="#ffe3a6" stroke-width="2" stroke-linejoin="round"/>
+      <g>
+        <rect x="92" y="396" width="62" height="46" rx="5" fill="#c2393d"/><rect x="123" y="396" width="31" height="46" fill="#9c2c30"/><rect x="117" y="396" width="10" height="46" fill="#f5be52"/>
+        <path d="M122 396q-18-16-22-4t22 4q18-16 22-4t-22 4" fill="none" stroke="#f5be52" stroke-width="4"/>
+        <rect x="236" y="404" width="76" height="40" rx="5" fill="#2f6fb3"/><rect x="274" y="404" width="38" height="40" fill="#245a93"/><rect x="268" y="404" width="10" height="40" fill="#f8f9fc"/>
+        <rect x="168" y="414" width="44" height="30" rx="4" fill="#f5be52"/><rect x="190" y="414" width="22" height="30" fill="#d9a23c"/><rect x="185" y="414" width="8" height="30" fill="#c2393d"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- TEAMS -->
+<section class="scr" id="teams">
+  <div class="wrap">
+    <div class="head">
+      <h2>Команды</h2>
+      <button class="btn ghost" id="t-back">← Меню</button>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="teams" id="t-list"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn sm" id="t-add">+ Добавить команду</button>
+          <button class="btn sm ghost" id="t-rand">Случайные названия</button>
+        </div>
+        <p class="mute" style="margin:12px 0 0;font-size:14px">От 2 до 6 команд. Нажмите на цветной квадрат, чтобы сменить цвет.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:20px;margin-bottom:6px">Перед стартом</h3>
+        <div id="t-sum" class="mute"></div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn gold" id="t-go" style="flex:1">Начать игру</button>
+          <button class="btn" id="t-set">Настройки</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="scr" id="sets">
+  <div class="wrap" style="max-width:820px">
+    <div class="head">
+      <h2>Настройки</h2>
+      <button class="btn ghost" id="s-back">← Назад</button>
+    </div>
+    <div class="card">
+      <div class="opt">
+        <h3>Таймер на вопрос</h3>
+        <p>Сколько секунд даётся на обсуждение. Время можно поставить на паузу.</p>
+        <div class="seg" id="s-timer"></div>
+      </div>
+      <div class="opt">
+        <h3>Новогодние сюрпризы</h3>
+        <p>Скрытые вопросы с удвоенной стоимостью. Раскладываются по табло в начале новой игры.</p>
+        <div class="seg" id="s-surp"></div>
+      </div>
+      <div class="opt tog"><div><h3>Штраф за неверный ответ</h3><p>Команда теряет стоимость вопроса, если ответила неправильно.</p></div><button class="sw2" role="switch" id="s-pen" aria-label="Штраф за неверный ответ"></button></div>
+      <div class="opt tog"><div><h3>Очерёдность выбора</h3><p>Команда, ответившая верно, выбирает следующий вопрос. На табло она подсвечена.</p></div><button class="sw2" role="switch" id="s-turn" aria-label="Очерёдность выбора"></button></div>
+      <div class="opt tog"><div><h3>Звуки</h3><p>Сигналы таймера, правильного и неправильного ответа, залпы салюта в финале.</p></div><button class="sw2" role="switch" id="s-snd" aria-label="Звуки"></button></div>
+      <div class="opt tog"><div><h3>Снегопад</h3><p>Падающий снег на фоне.</p></div><button class="sw2" role="switch" id="s-snow" aria-label="Снегопад"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- RULES -->
+<section class="scr" id="rules">
+  <div class="wrap rules">
+    <div class="head">
+      <h2>Правила</h2>
+      <button class="btn ghost" id="r-back">← Назад</button>
+    </div>
+    <div class="card">
+      <ol>
+        <li>На табло 6 категорий по 5 вопросов. Чем выше стоимость, тем сложнее вопрос: от 100 до 500 очков.</li>
+        <li>Команда выбирает категорию и стоимость, ведущий открывает вопрос и читает его вслух.</li>
+        <li>Команды обсуждают и отвечают. Ведущий нажимает «Показать ответ», чтобы все увидели правильный вариант.</li>
+        <li>Ведущий отмечает, какая команда ответила верно, и ей начисляются очки. Если включён штраф, за ошибку очки снимаются.</li>
+        <li>На табло спрятаны новогодние сюрпризы: такой вопрос стоит вдвое дороже.</li>
+        <li>Когда все вопросы сыграны или ведущий решит закончить, откройте «Итоги». Победителя встречает праздничный салют.</li>
+      </ol>
+      <h3 style="font-size:18px;margin-top:24px">Клавиши для ведущего</h3>
+      <div class="keys">
+        <kbd>Пробел</kbd><span>показать ответ</span>
+        <kbd>P</kbd><span>пауза или запуск таймера</span>
+        <kbd>1–6</kbd><span>засчитать верный ответ команде</span>
+        <kbd>0</kbd><span>никто не ответил</span>
+        <kbd>Esc</kbd><span>вернуться к табло</span>
+        <kbd>Ctrl+Z</kbd><span>отменить последнее начисление</span>
+        <kbd>F11</kbd><span>полный экран</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOARD -->
+<section class="scr" id="board">
+  <div class="wrap bar">
+    <h2>Игровое табло<small id="b-info">Выберите категорию и стоимость вопроса</small></h2>
+    <div class="row">
+      <button class="btn sm" id="b-undo">Отменить</button>
+      <button class="btn sm" id="b-full">На весь экран</button>
+      <button class="btn sm" id="b-set">Настройки</button>
+      <button class="btn sm" id="b-menu">Меню</button>
+      <button class="btn sm gold" id="b-res">Итоги</button>
+    </div>
+  </div>
+  <div class="wrap done" id="b-done"><span>Все вопросы сыграны! Пора подводить итоги.</span><button class="btn sm red" id="b-done-go">Показать итоги</button></div>
+  <div class="wrap tbl" id="b-tbl"></div>
+  <div class="wrap score" id="b-score"></div>
+</section>
+
+<!-- QUESTION -->
+<section class="scr" id="q">
+  <div class="qbox" id="q-box"></div>
+</section>
+
+<!-- RESULTS -->
+<section class="scr" id="res">
+  <div class="wrap">
+    <h2 id="r-title"></h2>
+    <div class="pod" id="r-pod"></div>
+    <div class="rank" id="r-rank"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="r-board">← К табло</button>
+      <button class="btn red" id="r-fire">Ещё салют!</button>
+      <button class="btn gold" id="r-again">Сыграть снова</button>
+      <button class="btn" id="r-menu">В меню</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal"><div class="card"><h3 id="md-t" style="font-size:22px"></h3><p id="md-p" class="mute" style="margin:0"></p><div class="row" style="justify-content:center"><button class="btn" id="md-no">Отмена</button><button class="btn gold" id="md-yes">Да</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const CATS=[
+ {n:'Новогодний микс',q:[
+  ['Какой город считается родиной российской новогодней ёлки как массовой праздничной традиции?','Санкт-Петербург. Традицию украшать ёлку в домах популяризировали в России в XIX веке, в том числе при Николае I.'],
+  ['Как зовут главного зимнего волшебника в российской новогодней традиции?','Дед Мороз.'],
+  ['Какой салат традиционно называют «королём» новогоднего стола в России?','Оливье.'],
+  ['Какой предмет обычно прячут в праздничный торт или пирог в некоторых новогодних традициях на удачу?','Монетку или небольшую записку с пожеланием (в зависимости от традиции).'],
+  ['Сколько ударов курантов обычно отсчитывают в полночь на Спасской башне?','Двенадцать.']]},
+ {n:'Россия: география',q:[
+  ['Какое озеро является самым глубоким в мире и находится в России?','Байкал.'],
+  ['Какой российский город называют «северной столицей»?','Санкт-Петербург.'],
+  ['Как называется самая длинная река России?','Лена (если считать реку полностью в пределах России; Обь—Иртыш длиннее как речная система).'],
+  ['На берегу какого моря расположен Сочи?','Чёрного моря.'],
+  ['Какой полуостров известен вулканами и Долиной гейзеров?','Камчатка.']]},
+ {n:'Культура и кино',q:[
+  ['Кто написал сказку «Морозко» в известной литературной обработке?','Александр Афанасьев собрал народный сюжет; единственного автора народной сказки нет. Вопрос о фильме: режиссёр — Александр Роу.'],
+  ['Как называется балет Петра Чайковского, который часто ставят зимой и под Новый год?','«Щелкунчик».'],
+  ['Как зовут героиню фильма «Ирония судьбы, или С лёгким паром!»?','Надя (Надежда Шевелёва).'],
+  ['Кто автор романа «Двенадцать стульев» вместе с Евгением Петровым?','Илья Ильф.'],
+  ['В каком городе происходит действие фильма «Ирония судьбы» — куда по ошибке прилетает Женя Лукашин?','В Ленинград (ныне Санкт-Петербург).']]},
+ {n:'Наука и эрудиция',q:[
+  ['Как называется явление, когда вода превращается в лёд?','Замерзание (кристаллизация).'],
+  ['Сколько планет в Солнечной системе?','Восемь.'],
+  ['Какой газ составляет большую часть земной атмосферы?','Азот.'],
+  ['Как называется прибор для измерения температуры?','Термометр.'],
+  ['Почему снег кажется белым, хотя лёд прозрачен?','Снежные кристаллы многократно рассеивают свет разных цветов, поэтому снег выглядит белым.']]},
+ {n:'История и государство',q:[
+  ['Какой российский правитель издал указ о праздновании Нового года 1 января?','Пётр I; указ был издан в 1699 году, празднование по новому порядку началось в 1700-м.'],
+  ['Как называется нижняя палата парламента России?','Государственная дума.'],
+  ['Как называется верхняя палата парламента России?','Совет Федерации.'],
+  ['Какой город был столицей России до переноса столицы в Санкт-Петербург в начале XVIII века?','Москва.'],
+  ['Как называется основной закон Российской Федерации?','Конституция Российской Федерации.']]},
+ {n:'Традиции и мир',q:[
+  ['В какой стране существует традиция съедать 12 виноградин под бой часов в новогоднюю ночь?','В Испании.'],
+  ['Какой месяц открывает календарный год?','Январь.'],
+  ['Как называется традиционное японское новогоднее украшение из сосны и бамбука?','Кадомацу.'],
+  ['В какой стране новогодний персонаж Йоулупукки живёт, согласно туристической традиции, в Лапландии?','В Финляндии.'],
+  ['Какой напиток часто открывают под бой курантов в России?','Игристое вино (часто шампанское).']]}
+];
+const VAL=[100,200,300,400,500];
+const COL=['#F5BE52','#E2575B','#7FC4FF','#55C98F','#FF9F5A','#F28FC0','#C9D6E8','#B48CFF'];
+const NAMES=['Снеговики','Мандарины','Северные олени','Хлопушки','Ёлочки','Снежинки','Бенгальские огни','Сосульки','Гирлянды','Пряники','Снегири','Варежки'];
+const DEF={timer:30,surp:2,pen:false,turn:true,snd:true,snow:true};
+const KEY='ny-erudit-quiz-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mkTeam=(i,name)=>({name:name||NAMES[i]||('Команда '+(i+1)),color:COL[i%COL.length],score:0,ok:0,bad:0});
+const fresh=()=>({screen:'menu',back:'menu',teams:[mkTeam(0),mkTeam(1)],set:{...DEF},used:{},surp:[],turn:0,cur:null,hist:[],started:false});
+let S=fresh();
+let tick=null;
+
+/* ---------- persistence ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){
+  let src=d&&d.teams?d:null;
+  if(!src){try{src=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){src=null}}
+  if(src&&Array.isArray(src.teams)&&src.teams.length>=2){
+    S={...fresh(),...src,set:{...DEF,...(src.set||{})}};
+    if(S.cur)S.cur.run=false;
+  }
+}
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,d,type='sine',at=0,g=.18){
+  if(!S.set.snd)return;const c=ac();if(!c)return;
+  const t=c.currentTime+at,o=c.createOscillator(),v=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05);
+}
+function noise(d,at=0,g=.35,hp=200){
+  if(!S.set.snd)return;const c=ac();if(!c)return;
+  const t=c.currentTime+at,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();
+  s.buffer=b;f.type='lowpass';f.frequency.value=hp*6;v.gain.value=g;s.connect(f).connect(v).connect(c.destination);s.start(t);
+}
+const SND={
+  click:()=>tone(700,.06,'triangle',0,.12),
+  tick:()=>tone(1050,.05,'square',0,.05),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',i*.09,.2)),
+  bad:()=>{tone(180,.35,'sawtooth',0,.12);tone(130,.45,'sawtooth',.15,.12)},
+  bell:()=>{tone(880,1.2,'sine',0,.2);tone(1320,1,'sine',0,.08)},
+  surp:()=>[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.3,'sine',i*.07,.15)),
+  fan:()=>[[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(([f,a])=>{tone(f,.5,'triangle',a,.18);tone(f/2,.5,'sine',a,.1)}),
+  launch:()=>{if(!S.set.snd)return;const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1400,t+.7);v.gain.setValueAtTime(.04,t);v.gain.exponentialRampToValueAtTime(.0001,t+.75);o.connect(v).connect(c.destination);o.start(t);o.stop(t+.8)},
+  boom:()=>{noise(1.1,0,.5,120);tone(70,.6,'sine',0,.3);noise(.6,.15,.12,900)}
+};
+
+/* ---------- navigation ---------- */
+function go(scr){
+  if(S.screen==='res'&&scr!=='res')stopShow();
+  S.screen=scr;
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===scr));
+  ({menu:rMenu,teams:rTeams,sets:rSets,board:rBoard,q:rQ,res:rRes,rules:()=>{}})[scr]?.();
+  window.scrollTo(0,0);save();
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function ask(t,p,yes){$('md-t').textContent=t;$('md-p').textContent=p;$('modal').classList.add('on');$('md-yes').focus();ask.cb=yes}
+$('md-no').onclick=()=>$('modal').classList.remove('on');
+$('md-yes').onclick=()=>{$('modal').classList.remove('on');ask.cb&&ask.cb()};
+
+/* ---------- menu ---------- */
+const playedCount=()=>Object.keys(S.used).length;
+function rMenu(){$('m-cont').hidden=!(S.started&&playedCount()<30)}
+$('m-cont').onclick=()=>{SND.click();go(S.cur?'q':'board')};
+$('m-new').onclick=()=>{SND.click();
+  const start=()=>{S.teams.forEach(t=>{t.score=0;t.ok=0;t.bad=0});S.started=false;S.used={};S.cur=null;S.hist=[];go('teams')};
+  S.started&&playedCount()<30?ask('Начать новую игру?','Текущий счёт и сыгранные вопросы будут сброшены. Команды и настройки сохранятся.',start):start();
+};
+$('m-set').onclick=()=>{SND.click();S.back='menu';go('sets')};
+$('m-rules').onclick=()=>{SND.click();S.back='menu';go('rules')};
+$('r-back').onclick=()=>go(S.back||'menu');
+
+/* ---------- teams ---------- */
+function rTeams(){
+  $('t-list').innerHTML=S.teams.map((t,i)=>`<div class="trow">
+    <button class="sw" style="background:${t.color}" data-c="${i}" aria-label="Сменить цвет команды ${i+1}"></button>
+    <input id="team-name-${i}" data-n="${i}" maxlength="24" value="${esc(t.name)}" aria-label="Название команды ${i+1}">
+    <button class="btn sm ghost" data-x="${i}" ${S.teams.length<=2?'disabled':''} aria-label="Удалить команду ${i+1}">✕</button></div>`).join('');
+  $('t-add').disabled=S.teams.length>=6;
+  sum();
+}
+function sum(){
+  const s=S.set,b=v=>`<b style="color:var(--snow)">${v}</b>`;
+  $('t-sum').innerHTML=`<p style="margin:0 0 6px">Команд: ${b(S.teams.length)}</p>
+  <p style="margin:0 0 6px">Таймер: ${b(s.timer?s.timer+' сек':'выключен')}</p>
+  <p style="margin:0 0 6px">Сюрпризов ×2: ${b(s.surp||'нет')}</p>
+  <p style="margin:0">Штраф за ошибку: ${b(s.pen?'да':'нет')}</p>`;
+}
+$('t-list').addEventListener('input',e=>{const i=e.target.dataset.n;if(i!=null){S.teams[i].name=e.target.value;save()}});
+$('t-list').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'),x=e.target.closest('[data-x]');
+  if(c){const t=S.teams[c.dataset.c],used=S.teams.map(t=>t.color);let k=COL.indexOf(t.color);
+    for(let n=0;n<COL.length;n++){k=(k+1)%COL.length;if(!used.includes(COL[k]))break}t.color=COL[k];SND.click();rTeams();save()}
+  if(x&&S.teams.length>2){S.teams.splice(+x.dataset.x,1);SND.click();rTeams();save()}
+});
+$('t-add').onclick=()=>{if(S.teams.length>=6)return;const used=S.teams.map(t=>t.color),names=S.teams.map(t=>t.name);
+  const t=mkTeam(S.teams.length,NAMES.find(n=>!names.includes(n)));t.color=COL.find(c=>!used.includes(c))||t.color;S.teams.push(t);SND.click();rTeams();save();
+  $('team-name-'+(S.teams.length-1)).focus()};
+$('t-rand').onclick=()=>{const pool=[...NAMES].sort(()=>Math.random()-.5);S.teams.forEach((t,i)=>t.name=pool[i]);SND.click();rTeams();save()};
+$('t-back').onclick=()=>go('menu');
+$('t-set').onclick=()=>{S.back='teams';go('sets')};
+$('t-go').onclick=()=>{
+  S.teams.forEach((t,i)=>{t.name=t.name.trim()||('Команда '+(i+1));t.score=0;t.ok=0;t.bad=0});
+  const keys=[];CATS.forEach((c,ci)=>VAL.forEach((v,vi)=>{if(vi>0)keys.push(ci+'-'+vi)}));
+  S.surp=keys.sort(()=>Math.random()-.5).slice(0,S.set.surp);
+  S.used={};S.hist=[];S.cur=null;S.turn=Math.floor(Math.random()*S.teams.length);S.started=true;
+  SND.fan();go('board');
+  if(S.set.turn)toast('Первой выбирает команда «'+S.teams[S.turn].name+'»');
+};
+
+/* ---------- settings ---------- */
+function seg(id,vals,key,fmt){
+  $(id).innerHTML=vals.map(v=>`<button data-v="${v}" aria-pressed="${S.set[key]===v}">${fmt(v)}</button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S.set[key]=+b.dataset.v;SND.click();rSets();save()};
+}
+function sw(id,key){const b=$(id);b.setAttribute('aria-checked',S.set[key]);b.onclick=()=>{S.set[key]=!S.set[key];SND.click();rSets();save();if(key==='snow')snowOn()}}
+function rSets(){
+  seg('s-timer',[0,15,30,45,60,90],'timer',v=>v?v+' сек':'Нет');
+  seg('s-surp',[0,1,2,3],'surp',v=>v?String(v):'Нет');
+  sw('s-pen','pen');sw('s-turn','turn');sw('s-snd','snd');sw('s-snow','snow');
+}
+$('s-back').onclick=()=>go(S.back||'menu');
+
+/* ---------- board ---------- */
+function rBoard(){
+  const n=playedCount();
+  $('b-info').textContent=`Сыграно ${n} из 30`+(S.set.turn&&S.teams[S.turn]?` · выбирает «${S.teams[S.turn].name}»`:'');
+  $('b-tbl').innerHTML=CATS.map((c,ci)=>`<div class="col"><div class="cat">${esc(c.n)}</div>${VAL.map((v,vi)=>{
+    const u=S.used[ci+'-'+vi];
+    if(u){const t=S.teams[u.t];return `<button class="cell" disabled aria-label="${esc(c.n)}, ${v}: сыгран"><span class="who">${t?`<i style="background:${t.color}"></i>${esc(t.name)}`:'никто'}</span></button>`}
+    return `<button class="cell" data-q="${ci}-${vi}" aria-label="${esc(c.n)}, ${v}">${v}</button>`}).join('')}</div>`).join('');
+  $('b-score').innerHTML=S.teams.map((t,i)=>`<div class="st ${S.set.turn&&S.turn===i?'turn':''}">
+    ${S.set.turn&&S.turn===i?'<span class="tag">выбирает</span>':''}
+    <div class="nm"><i style="background:${t.color}"></i><span>${esc(t.name)}</span></div>
+    <div class="pt">${t.score}</div>
+    <div class="adj"><button data-a="${i}" data-d="100" aria-label="Добавить 100 очков команде ${esc(t.name)}">+</button><button data-a="${i}" data-d="-100" aria-label="Снять 100 очков у команды ${esc(t.name)}">−</button></div></div>`).join('');
+  $('b-undo').disabled=!S.hist.length;
+  $('b-done').classList.toggle('on',n>=30);
+}
+function snap(){S.hist.push(JSON.stringify({teams:S.teams,used:S.used,turn:S.turn}));if(S.hist.length>60)S.hist.shift()}
+function undo(){const h=S.hist.pop();if(!h)return;const o=JSON.parse(h);S.teams=o.teams;S.used=o.used;S.turn=o.turn;SND.click();toast('Последнее действие отменено');rBoard();save()}
+$('b-tbl').onclick=e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)};
+$('b-score').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;snap();S.teams[b.dataset.a].score+=+b.dataset.d;SND.click();rBoard();save()};
+$('b-undo').onclick=undo;
+$('b-set').onclick=()=>{S.back='board';go('sets')};
+$('b-menu').onclick=()=>go('menu');
+$('b-res').onclick=()=>go('res');
+$('b-done-go').onclick=()=>go('res');
+$('b-full').onclick=()=>{const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>toast('Нажмите F11 для полного экрана'))}catch(e){toast('Нажмите F11 для полного экрана')}};
+
+/* ---------- question ---------- */
+function openQ(k){
+  if(S.used[k])return;
+  const s=S.surp.includes(k);
+  S.cur={k,phase:s?'surp':'q',t:S.set.timer,run:false,wrong:[],x:s?2:1};
+  s?SND.surp():SND.click();
+  go('q');
+  if(!s)startT();
+}
+const curPts=()=>VAL[+S.cur.k.split('-')[1]]*S.cur.x;
+function startT(){stopT();if(!S.set.timer||!S.cur||S.cur.t<=0)return;S.cur.run=true;
+  tick=setInterval(()=>{const c=S.cur;if(!c){stopT();return}c.t--;if(c.t<=5&&c.t>0)SND.tick();if(c.t<=0){c.t=0;stopT();SND.bell();toast('Время вышло!')}drawT()},1000);drawT()}
+function stopT(){clearInterval(tick);tick=null;if(S.cur)S.cur.run=false;drawT()}
+function toggleT(){if(!S.cur||!S.set.timer)return;if(S.cur.t<=0)S.cur.t=S.set.timer;S.cur.run?stopT():startT()}
+function drawT(){
+  const r=$('q-ring');if(!r||!S.cur)return;const tot=S.set.timer||1,L=2*Math.PI*30,c=S.cur;
+  r.querySelector('.fg').style.strokeDashoffset=L*(1-c.t/tot);r.querySelector('text').textContent=c.t;r.classList.toggle('low',c.t<=5);
+  const p=$('q-pause');if(p)p.textContent=c.run?'Пауза':(c.t>0?'Старт':'Заново');
+}
+function rQ(){
+  const c=S.cur;if(!c){go('board');return}
+  const [ci,vi]=c.k.split('-').map(Number),cat=CATS[ci],[qt,at]=cat.q[vi];
+  if(c.phase==='surp'){
+    $('q-box').innerHTML=`<div class="qcard surp"><h2>Новогодний сюрприз!</h2><p>Этот вопрос стоит вдвое дороже: <b style="color:var(--gold2)">${VAL[vi]*2}</b> очков.</p><button class="btn gold" id="q-go" style="margin-top:14px">Открыть вопрос</button></div>`;
+    $('q-go').onclick=()=>{c.phase='q';rQ();startT();save()};$('q-go').focus();return;
+  }
+  const L=2*Math.PI*30;
+  $('q-box').innerHTML=`<div class="qtop">
+     <span class="badge">${esc(cat.n)} · <b>${curPts()}</b>${c.x>1?' · сюрприз ×2':''}</span>
+     <div class="row">${S.set.timer?`<div class="timer"><svg class="ring" id="q-ring" viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" cx="36" cy="36" r="30" stroke-dasharray="${L}" stroke-dashoffset="0"/><text x="36" y="37">${c.t}</text></svg><button class="btn sm" id="q-pause">Пауза</button></div>`:''}
+     <button class="btn sm ghost" id="q-back">← К табло</button></div></div>
+   <div class="qcard"><div class="qtext">${esc(qt)}</div>
+     ${c.phase==='a'?`<div class="ans"><small>ОТВЕТ</small>${esc(at)}</div>`:`<div style="margin-top:28px"><button class="btn gold" id="q-show" style="font-size:18px;min-height:58px;padding:10px 34px">Показать ответ</button></div>`}</div>
+   <div class="judge"><h3>Кто дал правильный ответ?${S.set.pen?' Кнопка ✕ снимает очки за ошибку.':''}</h3>
+     <div class="jt">${S.teams.map((t,i)=>{const w=c.wrong.includes(i);return `<div class="jb ${w?'bad':''}">
+       <button class="ok" data-ok="${i}" ${w?'disabled':''}><i style="background:${t.color}"></i><span>${i+1}. ${esc(t.name)}</span></button>
+       ${S.set.pen?`<button class="no" data-no="${i}" ${w?'disabled':''} aria-label="Неверный ответ команды ${esc(t.name)}">✕</button>`:''}</div>`}).join('')}</div>
+     <div class="row"><button class="btn sm" id="q-none">Никто не ответил</button></div></div>`;
+  $('q-back').onclick=back;
+  $('q-none').onclick=nobody;
+  if($('q-show'))$('q-show').onclick=showA;
+  if($('q-pause'))$('q-pause').onclick=toggleT;
+  $('q-box').querySelector('.jt').onclick=e=>{const o=e.target.closest('[data-ok]'),n=e.target.closest('[data-no]');if(o)right(+o.dataset.ok);if(n)wrong(+n.dataset.no)};
+  drawT();
+}
+function showA(){if(!S.cur||S.cur.phase!=='q')return;S.cur.phase='a';stopT();SND.click();rQ();save()}
+function right(i){
+  const c=S.cur;if(!c||c.phase==='surp'||c.wrong.includes(i)||!S.teams[i])return;
+  snap();const p=curPts();S.teams[i].score+=p;S.teams[i].ok++;S.used[c.k]={t:i,p};S.turn=i;
+  stopT();S.cur=null;SND.ok();confetti(50,S.teams[i].color);go('board');toast(`«${S.teams[i].name}» получает +${p}`);
+}
+function wrong(i){
+  const c=S.cur;if(!c||c.wrong.includes(i))return;
+  snap();const p=curPts();S.teams[i].score-=p;S.teams[i].bad++;c.wrong.push(i);SND.bad();toast(`«${S.teams[i].name}»: −${p}`);rQ();save();
+}
+function nobody(){const c=S.cur;if(!c||c.phase==='surp')return;snap();S.used[c.k]={t:-1,p:0};stopT();S.cur=null;SND.click();go('board')}
+function back(){stopT();S.cur=null;go('board')}
+
+/* ---------- results ---------- */
+let winColors=['#F5BE52'];
+function rRes(){
+  const r=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const top=r[0],wins=r.filter(t=>t.score===top.score),tie=wins.length>1;
+  $('r-title').innerHTML=tie?'Ничья!<span>'+wins.map(t=>esc(t.name)).join(' и ')+'</span>':'Победила команда<span>'+esc(top.name)+'</span>';
+  const max=Math.max(1,...r.map(t=>Math.abs(t.score)));
+  const order=[r[1],r[0],r[2]].filter(Boolean),H=[220,160,115];
+  $('r-pod').innerHTML=order.map(t=>{const pl=r.indexOf(t);return `<div class="pc"><div class="nm">${esc(t.name)}</div><div class="pt">${t.score}</div><div class="blk" style="height:${H[pl]}px;background:${t.color};animation-delay:${.2+pl*.15}s">${pl+1}</div></div>`}).join('');
+  $('r-rank').innerHTML=r.map((t,k)=>`<div class="rk"><b>${k+1}</b><div><div style="font-weight:800">${esc(t.name)}</div><small>верных ответов: ${t.ok}${t.bad?` · ошибок: ${t.bad}`:''}</small><div class="bar2" style="width:${Math.max(3,Math.max(0,t.score)/max*100)}%;background:${t.color}"></div></div><b>${t.score}</b></div>`).join('');
+  winColors=wins.map(t=>t.color);
+  SND.fan();confetti(120);show(14);
+}
+$('r-board').onclick=()=>go('board');
+$('r-menu').onclick=()=>go('menu');
+$('r-fire').onclick=()=>show(10);
+$('r-again').onclick=()=>{S.started=false;go('teams')};
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  if($('modal').classList.contains('on')){if(e.key==='Escape')$('modal').classList.remove('on');return}
+  if(S.screen==='q'&&S.cur){
+    if(S.cur.phase==='surp'){if(e.key===' '||e.key==='Enter'){e.preventDefault();$('q-go').click()}else if(e.key==='Escape')back();return}
+    const k=e.key.toLowerCase();
+    if(e.key===' '){e.preventDefault();showA()}
+    else if(e.key==='Escape')back();
+    else if(k==='p'||k==='з')toggleT();
+    else if(e.key==='0')nobody();
+    else if(/^[1-6]$/.test(e.key)&&S.teams[e.key-1])right(e.key-1);
+  }else if(S.screen==='board'){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+  }else if(e.key==='Escape'&&S.screen!=='menu'){go(S.screen==='sets'||S.screen==='rules'?(S.back||'menu'):S.screen==='res'?'board':'menu')}
+});
+
+/* ---------- snow ---------- */
+const sc=$('snow'),sx=sc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+let flakes=[],snowRaf=0;
+function fit(c){const d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
+function snowOn(){
+  cancelAnimationFrame(snowRaf);sx.clearRect(0,0,innerWidth,innerHeight);
+  if(!S.set.snow||RM.matches)return;
+  if(!flakes.length)flakes=Array.from({length:90},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.6+.8,s:Math.random()*.6+.3,w:Math.random()*6}));
+  const step=()=>{sx.clearRect(0,0,innerWidth,innerHeight);sx.fillStyle='rgba(248,249,252,.8)';
+    for(const f of flakes){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}
+      sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}
+    snowRaf=requestAnimationFrame(step)};
+  step();
+}
+
+/* ---------- fireworks + confetti ---------- */
+const fc=$('fx'),fx=fc.getContext('2d');
+let rockets=[],sparks=[],bits=[],fxRaf=0,showUntil=0,nextLaunch=0;
+const PAL=['#F5BE52','#ffd98a','#ff6b6b','#7FC4FF','#9dffcf','#f8f9fc','#ff9fd2'];
+function confetti(n,col){
+  if(RM.matches)return;
+  for(let i=0;i<n;i++)bits.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.4,c:col&&i%2?col:PAL[i%PAL.length],l:140+Math.random()*60});
+  run();
+}
+function launch(){
+  const x=innerWidth*(.12+Math.random()*.76);
+  rockets.push({x,y:innerHeight+10,vx:(Math.random()-.5)*2,vy:-(innerHeight*.012+Math.random()*4+7),ty:innerHeight*(.12+Math.random()*.33),c:Math.random()<.6?winColors[Math.floor(Math.random()*winColors.length)]:PAL[Math.floor(Math.random()*PAL.length)]});
+  SND.launch();
+}
+function explode(r){
+  const n=90+Math.floor(Math.random()*60),kind=Math.random(),c2=PAL[Math.floor(Math.random()*PAL.length)];
+  for(let i=0;i<n;i++){
+    const a=Math.PI*2*i/n+Math.random()*.1,sp=(kind<.3?4.5:Math.random()*5+1.5)*(innerWidth<600?.7:1);
+    sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:60+Math.random()*40,m:100,c:i%3?r.c:c2,tw:Math.random()<.3});
+  }
+  if(kind>.75)for(let i=0;i<30;i++){const a=Math.random()*7,sp=Math.random()*1.5;sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:90,m:90,c:'#ffffff',tw:true})}
+  SND.boom();
+}
+function show(sec){if(RM.matches)return;showUntil=performance.now()+sec*1000;nextLaunch=0;run()}
+function stopShow(){showUntil=0;rockets=[];sparks=[];bits=[]}
+function run(){if(!fxRaf)fxRaf=requestAnimationFrame(frame)}
+function frame(now){
+  fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,.22)';fx.fillRect(0,0,innerWidth,innerHeight);
+  fx.globalCompositeOperation='lighter';
+  if(now<showUntil&&now>nextLaunch){launch();if(Math.random()<.35)launch();nextLaunch=now+300+Math.random()*450}
+  rockets=rockets.filter(r=>{r.x+=r.vx;r.y+=r.vy;r.vy+=.12;
+    fx.fillStyle=r.c;fx.beginPath();fx.arc(r.x,r.y,2.6,0,7);fx.fill();
+    fx.fillStyle='rgba(255,220,150,.5)';fx.beginPath();fx.arc(r.x-r.vx*2,r.y-r.vy*2,1.8,0,7);fx.fill();
+    if(r.y<=r.ty||r.vy>=-1){explode(r);return false}return true});
+  sparks=sparks.filter(p=>{p.vx*=.975;p.vy=p.vy*.975+.06;p.x+=p.vx;p.y+=p.vy;p.l--;
+    const al=Math.max(0,p.l/p.m)*(p.tw&&Math.random()<.4?.2:1);
+    fx.globalAlpha=al*.35;fx.fillStyle=p.c;fx.beginPath();fx.arc(p.x,p.y,6,0,7);fx.fill();fx.globalAlpha=al;fx.beginPath();fx.arc(p.x,p.y,2.8,0,7);fx.fill();return p.l>0});
+  fx.globalAlpha=1;fx.globalCompositeOperation='source-over';
+  bits=bits.filter(p=>p.l-->0&&p.y<innerHeight+20);
+  for(const p of bits){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;fx.save();fx.translate(p.x,p.y);fx.rotate(p.a);fx.fillStyle=p.c;fx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fx.restore()}
+  if(rockets.length||sparks.length||bits.length||now<showUntil)fxRaf=requestAnimationFrame(frame);
+  else{fxRaf=0;fx.clearRect(0,0,innerWidth,innerHeight)}
+}
+const onResize=()=>{fit(sc);fit(fc)};
+addEventListener('resize',onResize);onResize();
+addEventListener('pointerdown',()=>ac(),{once:true});
+
+/* ---------- boot ---------- */
+function start(d){
+  load(d);
+  window.claude?.hot?.snapshot?.(()=>({...S,hist:S.hist.slice(-20)}));
+  snowOn();
+  const scr=['menu','teams','sets','board','q','res','rules'].includes(S.screen)?S.screen:'menu';
+  go(scr==='q'&&!S.cur?'board':scr==='res'?'board':scr);
+}
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
